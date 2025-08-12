@@ -1,147 +1,200 @@
 import { useState } from "react";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/lib/api";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
+import { insertCampaignSchema } from "@shared/schema";
+import { z } from "zod";
 
 interface OnboardingModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-type BusinessType = "ecommerce" | "crypto-project" | "nft" | "defi";
+interface CampaignForm {
+  name: string;
+  businessType: string;
+  spend: string;
+  revenue: string;
+  platform: string;
+  adCopy: string;
+  targetAudience: string[];
+  industry: string;
+  challenges: string[];
+}
 
 export default function OnboardingModal({ open, onOpenChange }: OnboardingModalProps) {
-  const [currentStep, setCurrentStep] = useState(1);
-  const [formData, setFormData] = useState({
-    businessType: "" as BusinessType,
-    campaignName: "",
-    budget: "",
+  const [step, setStep] = useState(1);
+  const [formData, setFormData] = useState<CampaignForm>({
+    name: "",
+    businessType: "",
+    spend: "",
+    revenue: "",
+    platform: "",
+    adCopy: "",
+    targetAudience: [],
     industry: "",
-    targetMarket: "",
-    goals: [] as string[],
-    challenges: [] as string[],
+    challenges: []
   });
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  const businessTypes = [
+    { value: "ecommerce", label: "E-commerce Store", icon: "fas fa-shopping-cart" },
+    { value: "crypto-project", label: "Crypto Project", icon: "fab fa-bitcoin" },
+    { value: "nft", label: "NFT Collection", icon: "fas fa-image" },
+    { value: "defi", label: "DeFi Platform", icon: "fas fa-coins" },
+  ];
+
+  const platforms = ["facebook", "instagram", "google", "twitter", "tiktok", "linkedin"];
+  
+  const industries = [
+    "outdoor-gear", "fashion", "tech", "health", "crypto", "gaming",
+    "food", "beauty", "automotive", "finance", "education", "real-estate"
+  ];
+
+  const challenges = [
+    "High customer acquisition cost",
+    "Low conversion rates", 
+    "Poor ROAS performance",
+    "Seasonal demand fluctuations",
+    "Limited marketing budget",
+    "Competition saturation",
+    "Brand awareness issues",
+    "Customer retention problems"
+  ];
+
   const createCampaignMutation = useMutation({
-    mutationFn: (data: any) => api.campaigns.create(data),
+    mutationFn: async (campaignData: any) => {
+      const response = await fetch('/api/campaigns', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(campaignData),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to create campaign');
+      }
+      
+      return response.json();
+    },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/campaigns"] });
       toast({
         title: "Campaign Created",
-        description: "Your new campaign has been successfully created!",
+        description: "Your new campaign has been successfully created!"
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/campaigns"] });
       onOpenChange(false);
       resetForm();
     },
-  });
-
-  const createProfileMutation = useMutation({
-    mutationFn: (data: any) => api.profile.create(data),
-  });
-
-  const resetForm = () => {
-    setCurrentStep(1);
-    setFormData({
-      businessType: "" as BusinessType,
-      campaignName: "",
-      budget: "",
-      industry: "",
-      targetMarket: "",
-      goals: [],
-      challenges: [],
-    });
-  };
-
-  const businessTypes = [
-    {
-      value: "ecommerce" as BusinessType,
-      label: "E-commerce Store",
-      description: "Selling physical/digital products",
-      icon: "fas fa-shopping-cart",
-      color: "crypto-blue",
-    },
-    {
-      value: "crypto-project" as BusinessType,
-      label: "Crypto Project",
-      description: "Token launch, DeFi protocol",
-      icon: "fab fa-bitcoin",
-      color: "crypto-purple",
-    },
-    {
-      value: "nft" as BusinessType,
-      label: "NFT Collection",
-      description: "Digital art, gaming NFTs",
-      icon: "fas fa-image",
-      color: "crypto-green",
-    },
-    {
-      value: "defi" as BusinessType,
-      label: "DeFi Platform",
-      description: "Lending, DEX, yield farming",
-      icon: "fas fa-coins",
-      color: "crypto-amber",
-    },
-  ];
-
-  const handleSubmit = async () => {
-    try {
-      // Create business profile first
-      await createProfileMutation.mutateAsync({
-        userId: "user-1", // In a real app, this would come from auth
-        businessType: formData.businessType,
-        industry: formData.industry,
-        targetMarket: formData.targetMarket,
-        monthlyRevenue: parseFloat(formData.budget) * 12,
-        goals: formData.goals,
-        currentChallenges: formData.challenges,
-      });
-
-      // Then create campaign
-      await createCampaignMutation.mutateAsync({
-        userId: "user-1",
-        name: formData.campaignName,
-        businessType: formData.businessType,
-        status: "draft",
-        spend: "0",
-        revenue: "0",
-        roas: "0",
-        ctr: "0",
-        cvr: "0",
-        cpa: "0",
-        platform: "facebook",
-        targetAudience: [formData.targetMarket],
-      });
-    } catch (error) {
+    onError: () => {
       toast({
         title: "Error",
         description: "Failed to create campaign. Please try again.",
-        variant: "destructive",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const resetForm = () => {
+    setStep(1);
+    setFormData({
+      name: "",
+      businessType: "",
+      spend: "",
+      revenue: "",
+      platform: "",
+      adCopy: "",
+      targetAudience: [],
+      industry: "",
+      challenges: []
+    });
+  };
+
+  const handleNext = () => {
+    if (step < 3) {
+      setStep(step + 1);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (step > 1) {
+      setStep(step - 1);
+    }
+  };
+
+  const handleSubmit = () => {
+    if (!formData.name || !formData.businessType || !formData.spend || !formData.revenue) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Calculate initial metrics
+    const spend = parseFloat(formData.spend);
+    const revenue = parseFloat(formData.revenue);
+    const roas = (revenue / spend).toFixed(2);
+    const estimatedCTR = Math.random() * 2 + 0.5; // Random CTR between 0.5-2.5%
+    const estimatedCVR = Math.random() * 3 + 1; // Random CVR between 1-4%
+    const cpa = (spend / (revenue / 65)).toFixed(2); // Assuming $65 AOV
+
+    const campaignData = {
+      userId: "user-1", // In real app, get from auth
+      name: formData.name,
+      businessType: formData.businessType,
+      status: "draft",
+      spend: formData.spend,
+      revenue: formData.revenue,
+      roas,
+      ctr: estimatedCTR.toFixed(1),
+      cvr: estimatedCVR.toFixed(1),
+      cpa,
+      adCopy: formData.adCopy,
+      platform: formData.platform,
+      targetAudience: formData.targetAudience,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+
+    createCampaignMutation.mutate(campaignData);
+  };
+
+  const handleAudienceChange = (audience: string, checked: boolean) => {
+    if (checked) {
+      setFormData({
+        ...formData,
+        targetAudience: [...formData.targetAudience, audience]
+      });
+    } else {
+      setFormData({
+        ...formData,
+        targetAudience: formData.targetAudience.filter(a => a !== audience)
       });
     }
   };
 
-  const nextStep = () => {
-    if (currentStep < 3) {
-      setCurrentStep(currentStep + 1);
+  const handleChallengeChange = (challenge: string, checked: boolean) => {
+    if (checked) {
+      setFormData({
+        ...formData,
+        challenges: [...formData.challenges, challenge]
+      });
     } else {
-      handleSubmit();
-    }
-  };
-
-  const prevStep = () => {
-    if (currentStep > 1) {
-      setCurrentStep(currentStep - 1);
+      setFormData({
+        ...formData,
+        challenges: formData.challenges.filter(c => c !== challenge)
+      });
     }
   };
 
@@ -149,177 +202,214 @@ export default function OnboardingModal({ open, onOpenChange }: OnboardingModalP
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-dark-secondary border-gray-700">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold">Create New Campaign</DialogTitle>
+          <DialogTitle className="flex items-center space-x-3">
+            <i className="fas fa-rocket text-crypto-blue"></i>
+            <span>Create New Campaign</span>
+            <span className="text-sm text-gray-400">Step {step} of 3</span>
+          </DialogTitle>
         </DialogHeader>
 
-        {/* Progress Steps */}
-        <div className="mb-6">
-          <div className="flex items-center space-x-2">
-            {[1, 2, 3].map((step) => (
-              <div key={step} className="flex items-center">
-                <div
-                  className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ${
-                    step <= currentStep ? "bg-crypto-blue text-white" : "bg-gray-600 text-gray-400"
-                  }`}
-                >
-                  {step}
-                </div>
-                {step < 3 && (
-                  <div className={`flex-1 h-1 mx-2 ${step < currentStep ? "bg-crypto-blue" : "bg-gray-600"}`} />
-                )}
-              </div>
-            ))}
+        <div className="space-y-6">
+          {/* Progress Bar */}
+          <div className="w-full bg-gray-700 rounded-full h-2">
+            <div 
+              className="bg-crypto-blue h-2 rounded-full transition-all duration-300"
+              style={{ width: `${(step / 3) * 100}%` }}
+            ></div>
           </div>
-        </div>
 
-        {/* Step 1: Business Type */}
-        {currentStep === 1 && (
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold mb-4">Select Your Business Type</h3>
-              <RadioGroup
-                value={formData.businessType}
-                onValueChange={(value) => setFormData({ ...formData, businessType: value as BusinessType })}
-              >
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {businessTypes.map((type) => (
-                    <div key={type.value}>
-                      <RadioGroupItem value={type.value} id={type.value} className="sr-only" />
-                      <Label
-                        htmlFor={type.value}
-                        className={`cursor-pointer block p-4 border rounded-lg transition-colors ${
-                          formData.businessType === type.value
-                            ? `border-${type.color}`
-                            : "border-gray-600 hover:border-gray-500"
-                        }`}
-                      >
-                        <div className="flex items-center space-x-3">
-                          <i className={`${type.icon} text-${type.color} text-xl`}></i>
-                          <div>
-                            <h4 className="font-medium">{type.label}</h4>
-                            <p className="text-sm text-gray-400">{type.description}</p>
-                          </div>
+          {/* Step 1: Basic Information */}
+          {step === 1 && (
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold">Campaign Basics</h3>
+              
+              <div>
+                <Label htmlFor="name">Campaign Name</Label>
+                <Input
+                  id="name"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="e.g., Summer Product Launch"
+                  className="bg-dark border-gray-600"
+                />
+              </div>
+
+              <div>
+                <Label>Business Type</Label>
+                <Select value={formData.businessType} onValueChange={(value) => setFormData({ ...formData, businessType: value })}>
+                  <SelectTrigger className="bg-dark border-gray-600">
+                    <SelectValue placeholder="Select business type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {businessTypes.map((type) => (
+                      <SelectItem key={type.value} value={type.value}>
+                        <div className="flex items-center space-x-2">
+                          <i className={type.icon}></i>
+                          <span>{type.label}</span>
                         </div>
-                      </Label>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="spend">Monthly Ad Spend ($)</Label>
+                  <Input
+                    id="spend"
+                    type="number"
+                    value={formData.spend}
+                    onChange={(e) => setFormData({ ...formData, spend: e.target.value })}
+                    placeholder="5000"
+                    className="bg-dark border-gray-600"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="revenue">Monthly Revenue ($)</Label>
+                  <Input
+                    id="revenue"
+                    type="number"
+                    value={formData.revenue}
+                    onChange={(e) => setFormData({ ...formData, revenue: e.target.value })}
+                    placeholder="12000"
+                    className="bg-dark border-gray-600"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 2: Campaign Details */}
+          {step === 2 && (
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold">Campaign Details</h3>
+              
+              <div>
+                <Label>Platform</Label>
+                <Select value={formData.platform} onValueChange={(value) => setFormData({ ...formData, platform: value })}>
+                  <SelectTrigger className="bg-dark border-gray-600">
+                    <SelectValue placeholder="Select platform" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {platforms.map((platform) => (
+                      <SelectItem key={platform} value={platform}>
+                        <span className="capitalize">{platform}</span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label htmlFor="adCopy">Ad Copy</Label>
+                <Textarea
+                  id="adCopy"
+                  value={formData.adCopy}
+                  onChange={(e) => setFormData({ ...formData, adCopy: e.target.value })}
+                  placeholder="Write your compelling ad copy here..."
+                  className="bg-dark border-gray-600"
+                  rows={3}
+                />
+              </div>
+
+              <div>
+                <Label>Target Audience (select multiple)</Label>
+                <div className="grid grid-cols-2 gap-2 mt-2">
+                  {["outdoor enthusiasts", "tech early adopters", "crypto investors", "fashionistas", "fitness enthusiasts", "business professionals"].map((audience) => (
+                    <div key={audience} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={audience}
+                        checked={formData.targetAudience.includes(audience)}
+                        onCheckedChange={(checked) => handleAudienceChange(audience, checked as boolean)}
+                      />
+                      <Label htmlFor={audience} className="text-sm capitalize">{audience}</Label>
                     </div>
                   ))}
                 </div>
-              </RadioGroup>
-            </div>
-          </div>
-        )}
-
-        {/* Step 2: Campaign Details */}
-        {currentStep === 2 && (
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold mb-4">Campaign Details</h3>
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="campaignName">Campaign Name</Label>
-                  <Input
-                    id="campaignName"
-                    value={formData.campaignName}
-                    onChange={(e) => setFormData({ ...formData, campaignName: e.target.value })}
-                    placeholder="e.g., Summer Product Launch"
-                    className="bg-dark border-gray-600"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="budget">Monthly Budget</Label>
-                  <Input
-                    id="budget"
-                    type="number"
-                    value={formData.budget}
-                    onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                    placeholder="e.g., 5000"
-                    className="bg-dark border-gray-600"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="industry">Industry</Label>
-                  <Select onValueChange={(value) => setFormData({ ...formData, industry: value })}>
-                    <SelectTrigger className="bg-dark border-gray-600">
-                      <SelectValue placeholder="Select your industry" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="outdoor-gear">Outdoor Gear</SelectItem>
-                      <SelectItem value="fashion">Fashion</SelectItem>
-                      <SelectItem value="tech">Technology</SelectItem>
-                      <SelectItem value="health">Health & Wellness</SelectItem>
-                      <SelectItem value="crypto">Cryptocurrency</SelectItem>
-                      <SelectItem value="gaming">Gaming</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Step 3: Target & Goals */}
-        {currentStep === 3 && (
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold mb-4">Target Market & Goals</h3>
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="targetMarket">Target Market</Label>
-                  <Input
-                    id="targetMarket"
-                    value={formData.targetMarket}
-                    onChange={(e) => setFormData({ ...formData, targetMarket: e.target.value })}
-                    placeholder="e.g., outdoor enthusiasts, ages 25-45"
-                    className="bg-dark border-gray-600"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="goals">Primary Goals (select up to 3)</Label>
-                  <div className="grid grid-cols-2 gap-2 mt-2">
-                    {["Increase sales", "Brand awareness", "Lead generation", "Customer retention", "Market expansion", "Cost reduction"].map((goal) => (
-                      <Label key={goal} className="flex items-center space-x-2 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={formData.goals.includes(goal)}
-                          onChange={(e) => {
-                            if (e.target.checked && formData.goals.length < 3) {
-                              setFormData({ ...formData, goals: [...formData.goals, goal] });
-                            } else if (!e.target.checked) {
-                              setFormData({ ...formData, goals: formData.goals.filter(g => g !== goal) });
-                            }
-                          }}
-                          className="rounded border-gray-600"
-                        />
-                        <span className="text-sm">{goal}</span>
-                      </Label>
+          {/* Step 3: Challenges & Industry */}
+          {step === 3 && (
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold">Additional Information</h3>
+              
+              <div>
+                <Label>Industry</Label>
+                <Select value={formData.industry} onValueChange={(value) => setFormData({ ...formData, industry: value })}>
+                  <SelectTrigger className="bg-dark border-gray-600">
+                    <SelectValue placeholder="Select industry" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {industries.map((industry) => (
+                      <SelectItem key={industry} value={industry}>
+                        <span className="capitalize">{industry.replace('-', ' ')}</span>
+                      </SelectItem>
                     ))}
-                  </div>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label>Current Challenges (select all that apply)</Label>
+                <div className="grid grid-cols-1 gap-2 mt-2 max-h-48 overflow-y-auto">
+                  {challenges.map((challenge) => (
+                    <div key={challenge} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={challenge}
+                        checked={formData.challenges.includes(challenge)}
+                        onCheckedChange={(checked) => handleChallengeChange(challenge, checked as boolean)}
+                      />
+                      <Label htmlFor={challenge} className="text-sm">{challenge}</Label>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Navigation */}
-        <div className="flex justify-between pt-6">
-          <Button
-            variant="outline"
-            onClick={currentStep === 1 ? () => onOpenChange(false) : prevStep}
-            className="border-gray-600 text-gray-300 hover:border-gray-500"
-          >
-            {currentStep === 1 ? "Cancel" : "Previous"}
-          </Button>
-          <Button
-            onClick={nextStep}
-            disabled={
-              (currentStep === 1 && !formData.businessType) ||
-              (currentStep === 2 && (!formData.campaignName || !formData.budget)) ||
-              createCampaignMutation.isPending
-            }
-            className="bg-crypto-blue hover:bg-blue-600"
-          >
-            {createCampaignMutation.isPending ? "Creating..." : currentStep === 3 ? "Create Campaign" : "Next Step"}
-          </Button>
+          {/* Navigation Buttons */}
+          <div className="flex justify-between pt-4 border-t border-gray-700">
+            <Button
+              variant="outline"
+              onClick={handlePrevious}
+              disabled={step === 1}
+              className="border-gray-600 text-gray-300"
+            >
+              <i className="fas fa-arrow-left mr-2"></i>
+              Previous
+            </Button>
+
+            {step < 3 ? (
+              <Button
+                onClick={handleNext}
+                className="bg-crypto-blue hover:bg-blue-600 text-white"
+              >
+                Next
+                <i className="fas fa-arrow-right ml-2"></i>
+              </Button>
+            ) : (
+              <Button
+                onClick={handleSubmit}
+                disabled={createCampaignMutation.isPending}
+                className="bg-crypto-green hover:bg-green-600 text-white"
+              >
+                {createCampaignMutation.isPending ? (
+                  <>
+                    <i className="fas fa-spinner fa-spin mr-2"></i>
+                    Creating...
+                  </>
+                ) : (
+                  <>
+                    <i className="fas fa-rocket mr-2"></i>
+                    Create Campaign
+                  </>
+                )}
+              </Button>
+            )}
+          </div>
         </div>
       </DialogContent>
     </Dialog>
