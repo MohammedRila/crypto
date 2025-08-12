@@ -1,0 +1,187 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(240, 10%, 3.9%);
+  --foreground: hsl(0, 0%, 98%);
+  --card: hsl(240, 10%, 3.9%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --popover: hsl(240, 10%, 3.9%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --primary: hsl(200, 98%, 39%);
+  --primary-foreground: hsl(0, 0%, 98%);
+  --secondary: hsl(240, 3.7%, 15.9%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --muted: hsl(240, 3.7%, 15.9%);
+  --muted-foreground: hsl(240, 5%, 64.9%);
+  --accent: hsl(240, 3.7%, 15.9%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --border: hsl(240, 3.7%, 15.9%);
+  --input: hsl(240, 3.7%, 15.9%);
+  --ring: hsl(200, 98%, 39%);
+  --radius: 0.75rem;
+  
+  /* Custom crypto colors */
+  --crypto-green: hsl(158, 64%, 52%);
+  --crypto-purple: hsl(248, 53%, 58%);
+  --crypto-blue: hsl(200, 98%, 39%);
+  --crypto-amber: hsl(43, 96%, 56%);
+  
+  /* Dark theme colors */
+  --dark: hsl(240, 10%, 11.8%);
+  --dark-secondary: hsl(240, 7%, 16.5%);
+  
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+
+.dark {
+  --background: hsl(240, 10%, 3.9%);
+  --foreground: hsl(0, 0%, 98%);
+  --card: hsl(240, 10%, 3.9%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --popover: hsl(240, 10%, 3.9%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --primary: hsl(200, 98%, 39%);
+  --primary-foreground: hsl(0, 0%, 98%);
+  --secondary: hsl(240, 3.7%, 15.9%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --muted: hsl(240, 3.7%, 15.9%);
+  --muted-foreground: hsl(240, 5%, 64.9%);
+  --accent: hsl(240, 3.7%, 15.9%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --border: hsl(240, 3.7%, 15.9%);
+  --input: hsl(240, 3.7%, 15.9%);
+  --ring: hsl(200, 98%, 39%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    min-height: 100vh;
+  }
+  
+  .bg-dark {
+    background-color: var(--dark);
+  }
+  
+  .bg-dark-secondary {
+    background-color: var(--dark-secondary);
+  }
+  
+  .text-crypto-green {
+    color: var(--crypto-green);
+  }
+  
+  .text-crypto-purple {
+    color: var(--crypto-purple);
+  }
+  
+  .text-crypto-blue {
+    color: var(--crypto-blue);
+  }
+  
+  .text-crypto-amber {
+    color: var(--crypto-amber);
+  }
+  
+  .bg-crypto-green {
+    background-color: var(--crypto-green);
+  }
+  
+  .bg-crypto-purple {
+    background-color: var(--crypto-purple);
+  }
+  
+  .bg-crypto-blue {
+    background-color: var(--crypto-blue);
+  }
+  
+  .bg-crypto-amber {
+    background-color: var(--crypto-amber);
+  }
+  
+  .border-crypto-green {
+    border-color: var(--crypto-green);
+  }
+  
+  .border-crypto-purple {
+    border-color: var(--crypto-purple);
+  }
+  
+  .border-crypto-blue {
+    border-color: var(--crypto-blue);
+  }
+  
+  .border-crypto-amber {
+    border-color: var(--crypto-amber);
+  }
+  
+  .hover\:bg-crypto-green:hover {
+    background-color: var(--crypto-green);
+  }
+  
+  .hover\:bg-crypto-purple:hover {
+    background-color: var(--crypto-purple);
+  }
+  
+  .hover\:bg-crypto-blue:hover {
+    background-color: var(--crypto-blue);
+  }
+  
+  .hover\:bg-crypto-amber:hover {
+    background-color: var(--crypto-amber);
+  }
+  
+  .hover\:border-crypto-green:hover {
+    border-color: var(--crypto-green);
+  }
+  
+  .hover\:border-crypto-purple:hover {
+    border-color: var(--crypto-purple);
+  }
+  
+  .hover\:border-crypto-blue:hover {
+    border-color: var(--crypto-blue);
+  }
+  
+  .hover\:border-crypto-amber:hover {
+    border-color: var(--crypto-amber);
+  }
+  
+  .hover\:text-crypto-green:hover {
+    color: var(--crypto-green);
+  }
+  
+  .hover\:text-crypto-purple:hover {
+    color: var(--crypto-purple);
+  }
+  
+  .hover\:text-crypto-blue:hover {
+    color: var(--crypto-blue);
+  }
+  
+  .hover\:text-crypto-amber:hover {
+    color: var(--crypto-amber);
+  }
+}
+
+@layer utilities {
+  .crypto-gradient-bg {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(14, 165, 233, 0.1) 100%);
+  }
+  
+  .crypto-border-gradient {
+    border-image: linear-gradient(135deg, var(--crypto-purple), var(--crypto-blue)) 1;
+  }
+}
