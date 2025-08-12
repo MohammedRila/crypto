@@ -58,11 +58,11 @@ export default function Dashboard() {
                 <span className="text-xl font-bold">MarketIQ Pro</span>
               </div>
               <div className="hidden md:flex space-x-6 ml-8">
-                <a href="#dashboard" className="text-crypto-blue font-medium">Dashboard</a>
-                <a href="#analyzer" className="text-gray-300 hover:text-crypto-blue transition-colors">Analyzer</a>
-                <a href="#campaigns" className="text-gray-300 hover:text-crypto-blue transition-colors">Campaigns</a>
-                <a href="#crypto" className="text-gray-300 hover:text-crypto-purple transition-colors">Crypto Insights</a>
-                <a href="#templates" className="text-gray-300 hover:text-crypto-green transition-colors">Templates</a>
+                <Link href="/" className="text-crypto-blue font-medium">Dashboard</Link>
+                <Link href="/analyzer" className="text-gray-300 hover:text-crypto-blue transition-colors">Analyzer</Link>
+                <Link href="/campaigns" className="text-gray-300 hover:text-crypto-blue transition-colors">Campaigns</Link>
+                <Link href="/crypto-insights" className="text-gray-300 hover:text-crypto-purple transition-colors">Crypto Insights</Link>
+                <Link href="/templates" className="text-gray-300 hover:text-crypto-green transition-colors">Templates</Link>
               </div>
             </div>
             <div className="flex items-center space-x-4">
@@ -168,24 +168,30 @@ export default function Dashboard() {
                 >
                   <i className="fas fa-plus mr-3"></i>Create New Campaign
                 </Button>
-                <Button 
-                  variant="outline"
-                  className="w-full border-gray-600 hover:border-crypto-green text-gray-300 hover:text-crypto-green p-3 text-left justify-start"
-                >
-                  <i className="fas fa-magic mr-3"></i>Generate Ad Creatives
-                </Button>
-                <Button 
-                  variant="outline"
-                  className="w-full border-gray-600 hover:border-crypto-purple text-gray-300 hover:text-crypto-purple p-3 text-left justify-start"
-                >
-                  <i className="fab fa-bitcoin mr-3"></i>Crypto Market Analysis
-                </Button>
-                <Button 
-                  variant="outline"
-                  className="w-full border-gray-600 hover:border-crypto-amber text-gray-300 hover:text-crypto-amber p-3 text-left justify-start"
-                >
-                  <i className="fas fa-download mr-3"></i>Export Analytics Report
-                </Button>
+                <Link href="/templates">
+                  <Button 
+                    variant="outline"
+                    className="w-full border-gray-600 hover:border-crypto-green text-gray-300 hover:text-crypto-green p-3 text-left justify-start"
+                  >
+                    <i className="fas fa-magic mr-3"></i>Generate Ad Creatives
+                  </Button>
+                </Link>
+                <Link href="/crypto-insights">
+                  <Button 
+                    variant="outline"
+                    className="w-full border-gray-600 hover:border-crypto-purple text-gray-300 hover:text-crypto-purple p-3 text-left justify-start"
+                  >
+                    <i className="fab fa-bitcoin mr-3"></i>Crypto Market Analysis
+                  </Button>
+                </Link>
+                <Link href="/analyzer">
+                  <Button 
+                    variant="outline"
+                    className="w-full border-gray-600 hover:border-crypto-amber text-gray-300 hover:text-crypto-amber p-3 text-left justify-start"
+                  >
+                    <i className="fas fa-download mr-3"></i>Export Analytics Report
+                  </Button>
+                </Link>
               </div>
             </Card>
 
