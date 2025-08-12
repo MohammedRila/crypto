@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { insertCampaignSchema, insertBusinessProfileSchema } from "@shared/schema";
 import { cryptoApiService } from "./services/cryptoApi";
 import { analysisEngine } from "./services/analysisEngine";
+import { dynamicAnalysisEngine } from "./services/dynamicAnalysis";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Get user analytics
@@ -133,6 +134,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(recommendations);
     } catch (error) {
       res.status(500).json({ message: "Failed to generate recommendations" });
+    }
+  });
+
+  // Dynamic analysis endpoint
+  app.post("/api/analyze", async (req, res) => {
+    try {
+      const { businessType, monthlySpend, currentRevenue, industry, targetAudience, currentChallenges } = req.body;
+      
+      if (!businessType || !monthlySpend || !currentRevenue) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+      
+      const analysis = dynamicAnalysisEngine.analyzeUserInput({
+        businessType,
+        monthlySpend: parseFloat(monthlySpend),
+        currentRevenue: parseFloat(currentRevenue),
+        industry,
+        targetAudience,
+        currentChallenges: currentChallenges || []
+      });
+      
+      res.json(analysis);
+    } catch (error) {
+      console.error("Analysis error:", error);
+      res.status(500).json({ message: "Analysis failed" });
     }
   });
 

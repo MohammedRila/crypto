@@ -70,49 +70,25 @@ export default function Analyzer() {
     setIsAnalyzing(true);
 
     try {
-      // Simulate analysis using rule-based logic
-      const spend = parseFloat(formData.monthlySpend);
-      const revenue = parseFloat(formData.currentRevenue);
-      const currentROAS = revenue / spend;
-
-      // Get industry benchmarks
-      const insights = await api.insights.getMarket(formData.businessType);
-      const cryptoMetrics = formData.businessType.includes('crypto') || formData.businessType === 'nft' || formData.businessType === 'defi' 
-        ? await api.crypto.getMarketingMetrics(formData.businessType)
-        : null;
-
-      // Calculate projections and recommendations
-      const industryAvgROAS = cryptoMetrics ? cryptoMetrics.avgROAS : 2.5;
-      const potentialROAS = Math.min(currentROAS * 1.3, industryAvgROAS * 1.2);
-      const projectedRevenue = spend * potentialROAS;
-      const revenueIncrease = ((projectedRevenue - revenue) / revenue * 100).toFixed(1);
-
-      const analysis = {
-        currentMetrics: {
-          spend,
-          revenue,
-          roas: currentROAS.toFixed(2),
+      // Use the new dynamic analysis API
+      const response = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
         },
-        industryBenchmarks: {
-          avgROAS: industryAvgROAS,
-          avgCAC: cryptoMetrics?.avgCAC || 25,
-          avgCVR: cryptoMetrics?.avgCVR || 2.8,
-        },
-        projections: {
-          optimizedROAS: potentialROAS.toFixed(2),
-          projectedRevenue: projectedRevenue.toFixed(0),
-          revenueIncrease: revenueIncrease,
-        },
-        recommendations: generateRecommendations(formData, currentROAS, industryAvgROAS),
-        marketInsights: insights,
-        cryptoInsights: cryptoMetrics
-      };
+        body: JSON.stringify(formData),
+      });
 
+      if (!response.ok) {
+        throw new Error('Analysis failed');
+      }
+
+      const analysis = await response.json();
       setAnalysisResult(analysis);
       
       toast({
         title: "Analysis Complete",
-        description: `Found potential for ${revenueIncrease}% revenue increase`
+        description: `Found potential for ${analysis.projections.revenueIncrease}% revenue increase`
       });
 
     } catch (error) {
@@ -126,45 +102,7 @@ export default function Analyzer() {
     }
   };
 
-  const generateRecommendations = (data: AnalysisForm, currentROAS: number, benchmarkROAS: number) => {
-    const recommendations = [];
 
-    if (currentROAS < benchmarkROAS * 0.8) {
-      recommendations.push({
-        priority: "high",
-        title: "ROAS Optimization Critical",
-        description: "Your ROAS is significantly below industry average. Focus on audience refinement and creative optimization.",
-        action: "Implement lookalike audiences and A/B test ad creatives"
-      });
-    }
-
-    if (data.currentChallenges.includes("High customer acquisition cost")) {
-      recommendations.push({
-        priority: "medium",
-        title: "CAC Reduction Strategy",
-        description: "Optimize targeting to reduce customer acquisition costs",
-        action: "Test narrow audiences and improve landing page conversion"
-      });
-    }
-
-    if (data.businessType.includes('crypto') || data.businessType === 'nft') {
-      recommendations.push({
-        priority: "medium",
-        title: "Crypto Market Timing",
-        description: "Leverage market sentiment for optimal campaign timing",
-        action: "Schedule campaigns during bullish market periods"
-      });
-    }
-
-    recommendations.push({
-      priority: "low",
-      title: "Creative Refresh Schedule",
-      description: "Prevent ad fatigue with regular creative updates",
-      action: "Rotate creatives every 2-3 weeks based on CTR performance"
-    });
-
-    return recommendations;
-  };
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -394,9 +332,17 @@ export default function Analyzer() {
                           </Badge>
                         </div>
                         <p className="text-sm text-gray-300 mb-2">{rec.description}</p>
-                        <div className="flex items-center space-x-2 text-xs">
-                          <i className="fas fa-lightbulb text-crypto-amber"></i>
-                          <span className="text-crypto-amber">{rec.action}</span>
+                        <div className="space-y-2">
+                          <div className="flex items-center space-x-2 text-xs">
+                            <i className="fas fa-lightbulb text-crypto-amber"></i>
+                            <span className="text-crypto-amber">{rec.action}</span>
+                          </div>
+                          {rec.impact && (
+                            <div className="flex items-center space-x-2 text-xs">
+                              <i className="fas fa-chart-line text-crypto-green"></i>
+                              <span className="text-crypto-green">{rec.impact}</span>
+                            </div>
+                          )}
                         </div>
                       </Card>
                     ))}
@@ -406,11 +352,11 @@ export default function Analyzer() {
                 {/* Industry Benchmarks */}
                 <Card className="bg-dark-secondary border-gray-700 p-6">
                   <h3 className="text-lg font-semibold mb-4">Industry Benchmarks</h3>
-                  <div className="grid grid-cols-3 gap-4">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="text-center p-3 bg-dark/50 rounded-lg">
                       <p className="text-sm text-gray-400">Avg ROAS</p>
                       <p className="text-lg font-semibold text-crypto-blue">
-                        {analysisResult.industryBenchmarks.avgROAS}x
+                        {analysisResult.industryBenchmarks.avgROAS.toFixed(1)}x
                       </p>
                     </div>
                     <div className="text-center p-3 bg-dark/50 rounded-lg">
@@ -423,6 +369,12 @@ export default function Analyzer() {
                       <p className="text-sm text-gray-400">Avg CVR</p>
                       <p className="text-lg font-semibold text-crypto-green">
                         {analysisResult.industryBenchmarks.avgCVR}%
+                      </p>
+                    </div>
+                    <div className="text-center p-3 bg-dark/50 rounded-lg">
+                      <p className="text-sm text-gray-400">Competitor Spend</p>
+                      <p className="text-lg font-semibold text-crypto-amber">
+                        {analysisResult.industryBenchmarks.competitorSpend}
                       </p>
                     </div>
                   </div>
