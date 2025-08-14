@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketing Analytics Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'dark': {
+                            100: '#f3f4f6',
+                            200: '#e5e7eb',
+                            300: '#d1d5db',
+                            400: '#9ca3af',
+                            500: '#6b7280',
+                            600: '#4b5563',
+                            700: '#374151',
+                            800: '#2d2d2d',
+                            900: '#1a1a1a'
+                        }
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-dark-900 text-white font-inter">
+    
+    <!-- @COMPONENT: Sidebar [Navigation menu with sections] -->
+    <div class="flex min-h-screen">
+        <aside class="w-64 bg-dark-800 border-r border-dark-700 flex-shrink-0">
+            <div class="p-6">
+                <div class="flex items-center space-x-3 mb-8">
+                    <div class="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-chart-line text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-xl font-bold">AdAnalyzer</h1>
+                </div>
+                
+                <nav class="space-y-2">
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg bg-green-500/10 text-green-400 border border-green-500/20">
+                        <i class="fas fa-chart-bar w-5"></i>
+                        <span class="font-medium">Dashboard</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-400 hover:bg-dark-700 hover:text-white transition-colors">
+                        <i class="fas fa-bullseye w-5"></i>
+                        <span>Campaigns</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-400 hover:bg-dark-700 hover:text-white transition-colors">
+                        <i class="fas fa-chart-line w-5"></i>
+                        <span>Analytics</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-400 hover:bg-dark-700 hover:text-white transition-colors">
+                        <i class="fas fa-dollar-sign w-5"></i>
+                        <span>Revenue</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-400 hover:bg-dark-700 hover:text-white transition-colors">
+                        <i class="fas fa-cog w-5"></i>
+                        <span>Settings</span>
+                    </a>
+                </nav>
+            </div>
+        </aside>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- @COMPONENT: MainContent [Dashboard content area] -->
+        <main class="flex-1 overflow-hidden">
+            <!-- @COMPONENT: Header [Top navigation and filters] -->
+            <header class="bg-dark-800 border-b border-dark-700 px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">Analytics Overview</h2>
+                        <p class="text-gray-400 mt-1">Monitor your campaign performance and revenue metrics</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <!-- @STATE: selectedDateRange:string = "Last 7 days" -->
+                        <select class="bg-dark-700 border border-dark-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                            <option>Last 7 days</option>
+                            <option>Last 30 days</option>
+                            <option>Last 90 days</option>
+                        </select>
+                        <button class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded-lg font-medium transition-colors">
+                            <i class="fas fa-download mr-2"></i>Export Report
+                        </button>
+                    </div>
+                </div>
+            </header>
+            <!-- @END_COMPONENT: Header -->
+
+            <div class="p-6 overflow-y-auto h-full">
+                <!-- @COMPONENT: MetricCards [Key performance indicators] -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-dark-800 rounded-xl p-6 border border-dark-700 hover:border-green-500/30 transition-colors">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-green-500/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-dollar-sign text-green-400 text-xl"></i>
+                            </div>
+                            <span class="text-xs bg-red-500/10 text-red-400 px-2 py-1 rounded-full flex items-center">
+                                <i class="fas fa-arrow-down mr-1"></i>0.6%
+                            </span>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-400 mb-1">Average Ad Spend</h3>
+                        <p class="text-3xl font-bold text-white" data-bind="metrics.avgSpend">$12,030</p>
+                        <p class="text-xs text-gray-500 mt-2">vs last week</p>
+                    </div>
+
+                    <div class="bg-dark-800 rounded-xl p-6 border border-dark-700 hover:border-green-500/30 transition-colors">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-green-500/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-chart-line text-green-400 text-xl"></i>
+                            </div>
+                            <span class="text-xs bg-green-500/10 text-green-400 px-2 py-1 rounded-full flex items-center">
+                                <i class="fas fa-arrow-up mr-1"></i>Improving trend
+                            </span>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-400 mb-1">Average ROAS</h3>
+                        <p class="text-3xl font-bold text-white" data-bind="metrics.avgROAS">2.33x</p>
+                        <p class="text-xs text-gray-500 mt-2">Return on ad spend</p>
+                    </div>
+
+                    <div class="bg-dark-800 rounded-xl p-6 border border-dark-700 hover:border-green-500/30 transition-colors">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-green-500/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-shopping-cart text-green-400 text-xl"></i>
+                            </div>
+                            <span class="text-xs bg-green-500/10 text-green-400 px-2 py-1 rounded-full flex items-center">
+                                <i class="fas fa-arrow-up mr-1"></i>12.4%
+                            </span>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-400 mb-1">Store Revenue</h3>
+                        <p class="text-3xl font-bold text-white" data-bind="metrics.storeRevenue">$127,517</p>
+                        <p class="text-xs text-gray-500 mt-2">Based on last 8 weeks</p>
+                    </div>
+
+                    <div class="bg-dark-800 rounded-xl p-6 border border-dark-700 hover:border-green-500/30 transition-colors">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-green-500/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-users text-green-400 text-xl"></i>
+                            </div>
+                            <span class="text-xs bg-green-500/10 text-green-400 px-2 py-1 rounded-full flex items-center">
+                                <i class="fas fa-arrow-up mr-1"></i>8.2%
+                            </span>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-400 mb-1">Conversion Rate</h3>
+                        <p class="text-3xl font-bold text-white" data-bind="metrics.conversionRate">2.7%</p>
+                        <p class="text-xs text-gray-500 mt-2">Average CVR</p>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: MetricCards -->
+
+                <!-- @COMPONENT: CampaignSection [Active campaigns display] -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-bold text-white">Active Campaigns</h3>
+                        <button class="text-green-400 hover:text-green-300 font-medium">
+                            View All <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                        <!-- @MAP: campaigns.map(campaign => ( -->
+                        <div class="bg-dark-800 rounded-xl border border-dark-700 overflow-hidden hover:border-green-500/30 transition-colors">
+                            <div class="relative">
+                                <!-- Modern outdoor backpack with hiking gear on mountain trail -->
+                                <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250" alt="TrailPack 35L outdoor backpack" class="w-full h-48 object-cover" />
+                                <div class="absolute top-4 right-4">
+                                    <span class="bg-green-500 text-white px-2 py-1 rounded-full text-xs font-medium flex items-center">
+                                        <i class="fas fa-play mr-1"></i>Running
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <h4 class="text-lg font-bold text-white mb-2" data-bind="campaign.name">TrailPack 35L</h4>
+                                
+                                <div class="grid grid-cols-2 gap-4 mb-4">
+                                    <div class="bg-dark-700 rounded-lg p-3">
+                                        <p class="text-xs text-gray-400 mb-1">ROAS</p>
+                                        <p class="text-lg font-bold text-green-400" data-bind="campaign.roas">2.20x</p>
+                                    </div>
+                                    <div class="bg-dark-700 rounded-lg p-3">
+                                        <p class="text-xs text-gray-400 mb-1">Spend</p>
+                                        <p class="text-lg font-bold text-white" data-bind="campaign.spend">$9,900</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="bg-dark-700 text-xs px-2 py-1 rounded-full text-gray-300">Revenue $21,790</span>
+                                    <span class="bg-dark-700 text-xs px-2 py-1 rounded-full text-gray-300">CPA $23</span>
+                                    <span class="bg-dark-700 text-xs px-2 py-1 rounded-full text-gray-300">CTR 1.9%</span>
+                                    <span class="bg-dark-700 text-xs px-2 py-1 rounded-full text-gray-300">CVR 2.7%</span>
+                                </div>
+
+                                <div class="mb-4">
+                                    <h5 class="text-sm font-medium text-gray-300 mb-2">Ad copy snapshot</h5>
+                                    <p class="text-xs text-gray-400" data-bind="campaign.adCopy">Your weekend-adventure-proof, weatherproof, ultra-light companion.</p>
+                                </div>
+
+                                <div>
+                                    <h5 class="text-sm font-medium text-gray-300 mb-2">Notes</h5>
+                                    <ul class="text-xs text-gray-400 space-y-1">
+                                        <li>• Strong hook in first 2s; product benefit front-loaded.</li>
+                                        <li data-bind="campaign.notes[0]">• UGC-style improves authenticity; consider A/B with subtitles.</li>
+                                        <li>• Test price anchoring vs value stack for higher CVR.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-dark-800 rounded-xl border border-dark-700 overflow-hidden hover:border-green-500/30 transition-colors">
+                            <div class="relative">
+                                <!-- Athletic person wearing fitness tracking smartwatch during workout -->
+                                <img src="https://images.unsplash.com/photo-1544117519-31a4b719223d?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250" alt="FitTrack Pro smartwatch" class="w-full h-48 object-cover" />
+                                <div class="absolute top-4 right-4">
+                                    <span class="bg-green-500 text-white px-2 py-1 rounded-full text-xs font-medium flex items-center">
+                                        <i class="fas fa-play mr-1"></i>Running
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <h4 class="text-lg font-bold text-white mb-2">FitTrack Pro</h4>
+                                
+                                <div class="grid grid-cols-2 gap-4 mb-4">
+                                    <div class="bg-dark-700 rounded-lg p-3">
+                                        <p class="text-xs text-gray-400 mb-1">ROAS</p>
+                                        <p class="text-lg font-bold text-green-400">3.15x</p>
+                                    </div>
+                                    <div class="bg-dark-700 rounded-lg p-3">
+                                        <p class="text-xs text-gray-400 mb-1">Spend</p>
+                                        <p class="text-lg font-bold text-white">$7,200</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="bg-dark-700 text-xs px-2 py-1 rounded-full text-gray-300">Revenue $22,680</span>
+                                    <span class="bg-dark-700 text-xs px-2 py-1 rounded-full text-gray-300">CPA $18</span>
+                                    <span class="bg-dark-700 text-xs px-2 py-1 rounded-full text-gray-300">CTR 2.4%</span>
+                                    <span class="bg-dark-700 text-xs px-2 py-1 rounded-full text-gray-300">CVR 3.1%</span>
+                                </div>
+
+                                <div class="mb-4">
+                                    <h5 class="text-sm font-medium text-gray-300 mb-2">Ad copy snapshot</h5>
+                                    <p class="text-xs text-gray-400">Track every heartbeat, step, and goal. Your fitness journey starts here.</p>
+                                </div>
+
+                                <div>
+                                    <h5 class="text-sm font-medium text-gray-300 mb-2">Notes</h5>
+                                    <ul class="text-xs text-gray-400 space-y-1">
+                                        <li>• Health benefits resonate well with target demo.</li>
+                                        <li>• Social proof testimonials driving higher CVR.</li>
+                                        <li>• Consider seasonal fitness trends for scaling.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-dark-800 rounded-xl border border-dark-700 overflow-hidden hover:border-green-500/30 transition-colors">
+                            <div class="relative">
+                                <!-- Eco-friendly bamboo kitchen utensils and cutting board on marble counter -->
+                                <img src="https://pixabay.com/get/g33cb9126cd84e1dd9a1585ca2ac5f9851cd33e39430963b4d0bf5dadb0fece7ad4d67f6ec97c2db2dfe292ed7287008a1fe6a5f3060a83445f760de5c97f9113_1280.jpg" alt="EcoKitchen bamboo utensil set" class="w-full h-48 object-cover" />
+                                <div class="absolute top-4 right-4">
+                                    <span class="bg-yellow-500 text-white px-2 py-1 rounded-full text-xs font-medium flex items-center">
+                                        <i class="fas fa-pause mr-1"></i>Paused
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <h4 class="text-lg font-bold text-white mb-2">EcoKitchen Set</h4>
+                                
+                                <div class="grid grid-cols-2 gap-4 mb-4">
+                                    <div class="bg-dark-700 rounded-lg p-3">
+                                        <p class="text-xs text-gray-400 mb-1">ROAS</p>
+                                        <p class="text-lg font-bold text-red-400">1.85x</p>
+                                    </div>
+                                    <div class="bg-dark-700 rounded-lg p-3">
+                                        <p class="text-xs text-gray-400 mb-1">Spend</p>
+                                        <p class="text-lg font-bold text-white">$4,500</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="bg-dark-700 text-xs px-2 py-1 rounded-full text-gray-300">Revenue $8,325</span>
+                                    <span class="bg-dark-700 text-xs px-2 py-1 rounded-full text-gray-300">CPA $35</span>
+                                    <span class="bg-dark-700 text-xs px-2 py-1 rounded-full text-gray-300">CTR 1.6%</span>
+                                    <span class="bg-dark-700 text-xs px-2 py-1 rounded-full text-gray-300">CVR 1.8%</span>
+                                </div>
+
+                                <div class="mb-4">
+                                    <h5 class="text-sm font-medium text-gray-300 mb-2">Ad copy snapshot</h5>
+                                    <p class="text-xs text-gray-400">Sustainable cooking starts with the right tools. Bamboo utensils for conscious chefs.</p>
+                                </div>
+
+                                <div>
+                                    <h5 class="text-sm font-medium text-gray-300 mb-2">Notes</h5>
+                                    <ul class="text-xs text-gray-400 space-y-1">
+                                        <li>• Eco-messaging needs stronger value prop.</li>
+                                        <li>• Consider targeting sustainability-focused audiences.</li>
+                                        <li>• Test different price points and bundle offers.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: CampaignSection -->
+
+                <!-- @COMPONENT: PerformanceChart [Revenue and spend trends] -->
+                <div class="bg-dark-800 rounded-xl border border-dark-700 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-bold text-white">Performance Trends</h3>
+                        <div class="flex items-center space-x-4">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                <span class="text-sm text-gray-400">Revenue</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                <span class="text-sm text-gray-400">Ad Spend</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- @FUNCTIONALITY: This should implement a chart library like Chart.js for data visualization -->
+                    <div class="h-64 bg-dark-700 rounded-lg flex items-center justify-center">
+                        <div class="text-center">
+                            <i class="fas fa-chart-area text-4xl text-gray-600 mb-4"></i>
+                            <p class="text-gray-400">Chart visualization would be implemented here</p>
+                            <p class="text-xs text-gray-500 mt-2">Using Chart.js or similar library</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: PerformanceChart -->
+            </div>
+        </main>
+        <!-- @END_COMPONENT: MainContent -->
+    </div>
+
+    <script>
+        (function() {
+            // TODO: Implement real-time data fetching and updates
+            // TODO: Add chart visualization with Chart.js
+            // TODO: Implement campaign filtering and sorting
+            // TODO: Add data export functionality
+            
+            // Mock loading states for demonstration
+            const metricCards = document.querySelectorAll('[data-bind]');
+            
+            // Simulate loading effect on page load
+            metricCards.forEach(card => {
+                card.style.opacity = '0.6';
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                }, Math.random() * 500 + 200);
+            });
+
+            // Add hover effects for campaign cards
+            const campaignCards = document.querySelectorAll('.bg-dark-800.rounded-xl');
+            campaignCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                    this.style.transition = 'all 0.2s ease';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
